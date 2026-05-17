@@ -1,4 +1,4 @@
-const { sql, initDB, formatProgress } = require('../../_db');
+const { sql, initDB, formatProgress } = require('../_db');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
