@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamEdge — Online Mocktest Platform</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['DM Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ink: '#0F172A',
+            'ink-light': '#1E293B',
+            navy: '#0F172A',
+            gold: '#14B8A6',
+            'gold-light': '#5EEAD4',
+            cream: '#F8FAFC',
+            'cream-dim': '#E0F2FE',
+            slate: '#94A3B8',
+            emerald: '#22C55E',
+            rose: '#F472B6',
+            azure: '#38BDF8',
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.7s ease forwards',
+            'fade-in': 'fadeIn 0.5s ease forwards',
+            'pulse-gold': 'pulseGold 2s ease-in-out infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'shimmer': 'shimmer 2.5s linear infinite',
+            'count-up': 'countUp 1s ease forwards',
+            'morph': 'morph 8s ease-in-out infinite',
+            'particle-float': 'particleFloat 10s linear infinite',
+            'rotate-gradient': 'rotateGradient 4s linear infinite',
+            'bounce-in': 'bounceIn 0.8s ease-out',
+            'glow-pulse': 'glowPulse 3s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp: { '0%': { opacity: 0, transform: 'translateY(30px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+            fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+            pulseGold: { '0%,100%': { boxShadow: '0 0 0 0 rgba(20,184,166,0.4)' }, '50%': { boxShadow: '0 0 0 12px rgba(20,184,166,0)' } },
+            float: { '0%,100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-18px)' } },
+            shimmer: { '0%': { backgroundPosition: '-700px 0' }, '100%': { backgroundPosition: '700px 0' } },
+            morph: { '0%,100%': { borderRadius: '50%' }, '25%': { borderRadius: '0%' }, '50%': { borderRadius: '25%' }, '75%': { borderRadius: '10%' } },
+            particleFloat: { '0%': { transform: 'translateY(100vh) rotate(0deg)' }, '100%': { transform: 'translateY(-100vh) rotate(360deg)' } },
+            rotateGradient: { '0%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' }, '100%': { backgroundPosition: '0% 50%' } },
+            bounceIn: { '0%': { opacity: 0, transform: 'scale(0.3)' }, '50%': { opacity: 1, transform: 'scale(1.05)' }, '70%': { transform: 'scale(0.9)' }, '100%': { opacity: 1, transform: 'scale(1)' } },
+            glowPulse: { '0%,100%': { boxShadow: '0 0 20px rgba(20,184,166,0.5), 0 0 40px rgba(20,184,166,0.3)' }, '50%': { boxShadow: '0 0 30px rgba(20,184,166,0.8), 0 0 60px rgba(20,184,166,0.5)' } },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: #071E2D;
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #071E2D;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #14B8A6;
+      border-radius: 3px;
+    }
+
+    .grain-overlay::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    .mesh-bg {
+      background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(20, 184, 166, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(15, 27, 53, 0.45) 0%, transparent 70%),
+        #071E2D;
+    }
+
+    .gold-line {
+      background: linear-gradient(90deg, transparent, #14B8A6, #5EEAD4, #14B8A6, transparent);
+      height: 1px;
+    }
+
+    .card-glow:hover {
+      box-shadow: 0 0 40px rgba(20, 184, 166, 0.16), 0 20px 60px rgba(0, 0, 0, 0.25);
+      transform: translateY(-4px);
+    }
+
+    .shimmer-text {
+      background: linear-gradient(90deg, #14B8A6 0%, #5EEAD4 40%, #F8FAFC 50%, #5EEAD4 60%, #14B8A6 100%);
+      background-size: 700px 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .nav-pill {
+      backdrop-filter: blur(20px);
+      background: rgba(15, 27, 53, 0.86);
+      border: 1px solid rgba(20, 184, 166, 0.18);
+    }
+
+    body.light {
+      background: #F1F5F9;
+      color: #0F172A;
+    }
+
+    body.dark {
+      background: #071E2D;
+      color: #F8FAFC;
+    }
+
+    body.light .bg-ink {
+      background-color: #F1F5F9 !important;
+    }
+
+    body.light .bg-ink-light {
+      background-color: #E2E8F0 !important;
+    }
+
+    body.light .bg-ink-light\/70 {
+      background-color: rgba(226, 232, 240, 0.7) !important;
+    }
+
+    body.light .bg-ink-light\/60 {
+      background-color: rgba(226, 232, 240, 0.6) !important;
+    }
+
+    body.light .bg-navy {
+      background-color: #F8FAFC !important;
+    }
+
+    body.light .bg-navy\/30 {
+      background-color: rgba(248, 250, 252, 0.30) !important;
+    }
+
+    body.light .bg-navy\/50 {
+      background-color: rgba(248, 250, 252, 0.50) !important;
+    }
+
+    body.light .bg-navy\/60 {
+      background-color: rgba(248, 250, 252, 0.60) !important;
+    }
+
+    body.light .bg-navy\/70 {
+      background-color: rgba(248, 250, 252, 0.70) !important;
+    }
+
+    body.light .bg-navy\/80 {
+      background-color: rgba(248, 250, 252, 0.80) !important;
+    }
+
+    body.light .mesh-bg {
+      background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(20, 184, 166, 0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(56, 189, 248, 0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(216, 216, 216, 0.75) 0%, transparent 70%),
+        #F1F5F9 !important;
+    }
+
+    body.light .text-cream {
+      color: #0F172A !important;
+    }
+
+    body.light .text-cream\/80 {
+      color: #475569 !important;
+    }
+
+    body.light .text-cream\/90 {
+      color: #334155 !important;
+    }
+
+    body.light .text-slate {
+      color: #475569 !important;
+    }
+
+    body.light .text-slate\/50 {
+      color: rgba(71, 85, 105, 0.5) !important;
+    }
+
+    body.light .text-ink {
+      color: #0F172A !important;
+    }
+
+    body.light .text-white {
+      color: #0F172A !important;
+    }
+
+    body.light .text-white\/80 {
+      color: rgba(15, 23, 42, 0.8) !important;
+    }
+
+    body.light .bg-white\/5 {
+      background-color: rgba(15, 23, 42, 0.04) !important;
+    }
+
+    body.light .bg-white\/10 {
+      background-color: rgba(15, 23, 42, 0.08) !important;
+    }
+
+    body.light .border-white\/10 {
+      border-color: rgba(71, 85, 105, 0.12) !important;
+    }
+
+    body.light .border-white\/15 {
+      border-color: rgba(71, 85, 105, 0.15) !important;
+    }
+
+    body.light .border-white\/20 {
+      border-color: rgba(71, 85, 105, 0.16) !important;
+    }
+
+    body.light .border-white\/30 {
+      border-color: rgba(71, 85, 105, 0.20) !important;
+    }
+
+    body.light .border-white\/40 {
+      border-color: rgba(71, 85, 105, 0.24) !important;
+    }
+
+    body.light .nav-pill {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border-color: rgba(14, 165, 233, 0.18) !important;
+    }
+
+    /* Crazy Animations */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: linear-gradient(45deg, #14B8A6, #38BDF8);
+      border-radius: 50%;
+      animation: particleFloat 10s linear infinite;
+    }
+
+    .particle:nth-child(odd) {
+      animation-delay: -2s;
+    }
+
+    .particle:nth-child(even) {
+      animation-delay: -5s;
+    }
+
+    .morph-shape {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(45deg, #14B8A6, #5EEAD4);
+      animation: morph 8s ease-in-out infinite;
+      position: absolute;
+      opacity: 0.1;
+    }
+
+    .rotate-bg {
+      background: linear-gradient(45deg, #14B8A6, #38BDF8, #F472B6, #22C55E);
+      background-size: 400% 400%;
+      animation: rotate-gradient 4s linear infinite;
+    }
+
+    .bounce-card:hover {
+      animation: hover-bounce 0.6s ease-in-out;
+    }
+
+    .glow-element {
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+
+    .hero-title-line {
+      display: block;
+      overflow: hidden;
+    }
+
+    @keyframes particleFloat {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+      }
+
+      100% {
+        transform: translateY(-100vh) rotate(360deg);
+      }
+    }
+
+    @keyframes morph {
+
+      0%,
+      100% {
+        border-radius: 50%;
+      }
+
+      25% {
+        border-radius: 0%;
+      }
+
+      50% {
+        border-radius: 25%;
+      }
+
+      75% {
+        border-radius: 10%;
+      }
+    }
+
+    @keyframes rotate-gradient {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    @keyframes bounce-in {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+
+      70% {
+        transform: scale(0.9);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes glow-pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(20, 184, 166, 0.5), 0 0 40px rgba(20, 184, 166, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 30px rgba(20, 184, 166, 0.8), 0 0 60px rgba(20, 184, 166, 0.5);
+      }
+    }
+
+    @keyframes hover-bounce {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    .tag-chip {
+      background: rgba(20, 184, 166, 0.12);
+      border: 1px solid rgba(20, 184, 166, 0.25);
+      color: #5EEAD4;
+    }
+
+    .option-radio:checked+label {
+      border-color: #14B8A6;
+      background: rgba(20, 184, 166, 0.12);
+    }
+
+    .timer-urgent {
+      animation: pulseGold 1s ease-in-out infinite;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .toast-enter {
+      animation: slideIn 0.35s ease;
+    }
+
+    @keyframes progressFill {
+      from {
+        width: 0%;
+      }
+
+      to {
+        width: var(--target-width);
+      }
+    }
+
+    .progress-bar {
+      animation: progressFill 1.2s ease forwards;
+      animation-delay: 0.3s;
+      width: 0%;
+    }
+
+    .category-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.08) 0%, transparent 60%);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    @keyframes spin360 {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-spin {
+      animation: spin360 1s linear infinite;
+    }
+
+    .section-reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .section-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Page Transitions */
+    .page-container {
+      position: relative;
+      min-height: 100vh;
+      overflow: visible;
+    }
+
+    .page-transition {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      min-height: 100vh;
+      opacity: 0;
+      transform: translateX(30px);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1;
+    }
+
+    .page-transition.active {
+      opacity: 1;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .page-transition.exiting {
+      opacity: 0;
+      transform: translateX(-30px);
+      z-index: 0;
+    }
+
+    /* Alternative slide transitions */
+    .page-slide-left {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+
+    .page-slide-left.active {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .page-slide-left.exiting {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+
+    .page-fade {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+
+    .page-fade.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .page-fade.exiting {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+
+    /* Loading animation for page changes */
+    .page-loading {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .page-loading.show {
+      opacity: 1;
+    }
+
+    .loading-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .loading-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #14B8A6;
+      animation: loadingBounce 1.4s ease-in-out infinite both;
+    }
+
+    .loading-dot:nth-child(1) {
+      animation-delay: -0.32s;
+    }
+
+    .loading-dot:nth-child(2) {
+      animation-delay: -0.16s;
+    }
+
+    /* Stagger animations for page elements */
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: staggerFadeIn 0.6s ease forwards;
+    }
+
+    .stagger-item:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+
+    .stagger-item:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .stagger-item:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .stagger-item:nth-child(4) {
+      animation-delay: 0.4s;
+    }
+
+    .stagger-item:nth-child(5) {
+      animation-delay: 0.5s;
+    }
+
+    .stagger-item:nth-child(6) {
+      animation-delay: 0.6s;
+    }
+
+    @keyframes staggerFadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Enhanced hover effects */
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Button hover enhancements */
+    .btn-hover-lift {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-hover-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(20, 184, 166, 0.3);
+    }
+
+    .btn-hover-glow {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-hover-glow::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-hover-glow:hover::before {
+      left: 100%;
+    }
+
+    /* Smooth scrolling improvements */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Loading states */
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: skeletonLoading 1.5s infinite;
+    }
+
+    @keyframes skeletonLoading {
+      0% {
+        background-position: 200% 0;
+      }
+
+      100% {
+        background-position: -200% 0;
+      }
+    }
+  </style>
+</head>
+
+<body class="grain-overlay">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // ─── PAGE TRANSITION COMPONENT ──────────────────────────────────────────────
+    function PageTransition({ children, isActive, transitionType = 'slide' }) {
+      const [isVisible, setIsVisible] = useState(false);
+      const [isExiting, setIsExiting] = useState(false);
+
+      useEffect(() => {
+        if (isActive) {
+          setIsExiting(false);
+          setTimeout(() => setIsVisible(true), 50);
+        } else {
+          setIsVisible(false);
+          setIsExiting(true);
+          setTimeout(() => setIsExiting(false), 400);
+        }
+      }, [isActive]);
+
+      const getTransitionClass = () => {
+        let baseClass = 'page-transition';
+        switch (transitionType) {
+          case 'fade':
+            baseClass = 'page-fade';
+            break;
+          case 'slide-left':
+            baseClass = 'page-slide-left';
+            break;
+          default:
+            baseClass = 'page-transition';
+        }
+
+        if (isExiting) return `${baseClass} exiting`;
+        if (isVisible) return `${baseClass} active`;
+        return baseClass;
+      };
+
+      if (!isActive && !isExiting) return null;
+
+      return (
+        <div className={getTransitionClass()}>
+          {children}
+        </div>
+      );
+    }
+
+    // ─── LOADING COMPONENT ──────────────────────────────────────────────────────
+    function PageLoader({ show }) {
+      if (!show) return null;
+
+      return (
+        <div className={`page-loading ${show ? 'show' : ''}`}>
+          <div className="loading-dots">
+            <div className="loading-dot"></div>
+            <div className="loading-dot"></div>
+            <div className="loading-dot"></div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── DATA ────────────────────────────────────────────────────────────────────
+    const CATEGORIES = [
+      { id: 'upsc', icon: '🏛️', name: 'UPSC Civil Services', color: '#D4A843', tests: 48, students: '1.2L', difficulty: 'Advanced', tags: ['Prelims', 'Mains', 'GS'] },
+      { id: 'jee', icon: '⚛️', name: 'JEE Advanced', color: '#3B82F6', tests: 36, students: '89K', difficulty: 'Expert', tags: ['Physics', 'Chemistry', 'Math'] },
+      { id: 'neet', icon: '🔬', name: 'NEET UG', color: '#10B981', tests: 42, students: '1.5L', difficulty: 'Advanced', tags: ['Biology', 'Physics', 'Chem'] },
+      { id: 'gate', icon: '⚙️', name: 'GATE Engineering', color: '#8B5CF6', tests: 30, students: '54K', difficulty: 'Advanced', tags: ['CS', 'EC', 'ME', 'CE'] },
+      { id: 'cat', icon: '📊', name: 'CAT / MBA', color: '#F43F5E', tests: 25, students: '76K', difficulty: 'Hard', tags: ['Quant', 'VARC', 'DILR'] },
+      { id: 'ssc', icon: '📋', name: 'SSC CGL', color: '#F59E0B', tests: 55, students: '2.1L', difficulty: 'Moderate', tags: ['GK', 'Maths', 'English'] },
+      { id: 'bank', icon: '🏦', name: 'IBPS / Banking', color: '#06B6D4', tests: 38, students: '98K', difficulty: 'Moderate', tags: ['Reasoning', 'Quant', 'GK'] },
+      { id: 'nda', icon: '🪖', name: 'NDA / Defence', color: '#D97706', tests: 22, students: '43K', difficulty: 'Hard', tags: ['Maths', 'GAT', 'English'] },
+    ];
+
+    const QUESTIONS = {
+      upsc: [
+        {
+          id: 1, subject: 'General Studies',
+          q: 'Which Article of the Indian Constitution deals with the Right to Education?',
+          options: ['Article 19', 'Article 21', 'Article 21A', 'Article 32'],
+          correct: 2,
+          explanation: 'Article 21A was inserted by the 86th Constitutional Amendment Act, 2002, which provides free and compulsory education to all children aged 6–14 years as a Fundamental Right.',
+        },
+        {
+          id: 2, subject: 'Geography',
+          q: 'The \'Roaring Forties\' are strong westerly winds found in which latitude range?',
+          options: ['10°–20° South', '20°–30° South', '40°–50° South', '60°–70° South'],
+          correct: 2,
+          explanation: 'The Roaring Forties are strong westerly winds found in the Southern Hemisphere, generally between latitudes 40° and 50°. They are known for their strength and persistence.',
+        },
+        {
+          id: 3, subject: 'Polity',
+          q: 'The Directive Principles of State Policy are contained in which Part of the Indian Constitution?',
+          options: ['Part III', 'Part IV', 'Part IVA', 'Part V'],
+          correct: 1,
+          explanation: 'The Directive Principles of State Policy (DPSP) are contained in Part IV (Articles 36–51) of the Indian Constitution. They are non-justiciable but fundamental in governance.',
+        },
+        {
+          id: 4, subject: 'Economy',
+          q: 'Who is known as the "Father of White Revolution" in India?',
+          options: ['M.S. Swaminathan', 'Verghese Kurien', 'Norman Borlaug', 'Sam Pitroda'],
+          correct: 1,
+          explanation: 'Dr. Verghese Kurien is known as the Father of the White Revolution in India. He was the architect of Operation Flood, which made India the world\'s largest milk producer.',
+        },
+        {
+          id: 5, subject: 'Science & Tech',
+          q: 'Which space mission was India\'s first successful Mars orbiter?',
+          options: ['Chandrayaan-1', 'Astrosat', 'Mangalyaan', 'Aditya-L1'],
+          correct: 2,
+          explanation: 'Mangalyaan (Mars Orbiter Mission) was launched by ISRO on November 5, 2013 and entered Mars orbit on September 24, 2014, making India the first country to succeed on its first attempt.',
+        },
+      ],
+      jee: [
+        {
+          id: 1, subject: 'Physics',
+          q: 'A particle moves in a straight line with constant acceleration. If its velocity after 2 seconds is 10 m/s and after 4 seconds is 20 m/s, what is the initial velocity?',
+          options: ['0 m/s', '5 m/s', '10 m/s', '15 m/s'],
+          correct: 0,
+          explanation: 'Using v = u + at, for t=2, 10 = u + 2a => u + 2a = 10. For t=4, 20 = u + 4a => u + 4a = 20. Subtracting: 2a = 10 => a = 5 m/s². Then u = 0 m/s.',
+        },
+        {
+          id: 2, subject: 'Chemistry',
+          q: 'Which of the following has the highest electronegativity?',
+          options: ['Fluorine', 'Chlorine', 'Bromine', 'Iodine'],
+          correct: 0,
+          explanation: 'Electronegativity decreases down the group in halogens. Fluorine has the highest electronegativity among all elements.',
+        },
+        {
+          id: 3, subject: 'Mathematics',
+          q: 'If the roots of the equation x² + px + q = 0 are equal, then which of the following is true?',
+          options: ['p² = 4q', 'p² = q', 'p = 2q', 'p = q'],
+          correct: 0,
+          explanation: 'For equal roots, discriminant D = 0. D = p² - 4*1*q = p² - 4q = 0 => p² = 4q.',
+        },
+        {
+          id: 4, subject: 'Physics',
+          q: 'The work done by a force F in displacing a body by s is given by W = F·s cosθ. What is θ when work is maximum?',
+          options: ['0°', '45°', '90°', '180°'],
+          correct: 0,
+          explanation: 'Work is maximum when cosθ is maximum, which is 1 when θ = 0°. This means force and displacement are in the same direction.',
+        },
+        {
+          id: 5, subject: 'Chemistry',
+          q: 'Which quantum number determines the shape of the orbital?',
+          options: ['n', 'l', 'm_l', 'm_s'],
+          correct: 1,
+          explanation: 'The azimuthal quantum number (l) determines the shape of the orbital. For l=0, s-orbital (spherical); l=1, p-orbital (dumbbell); l=2, d-orbital; l=3, f-orbital.',
+        },
+      ],
+      neet: [
+        {
+          id: 1, subject: 'Biology',
+          q: 'Which of the following is responsible for the synthesis of proteins in a cell?',
+          options: ['Ribosomes', 'Mitochondria', 'Golgi apparatus', 'Endoplasmic reticulum'],
+          correct: 0,
+          explanation: 'Ribosomes are the cellular organelles responsible for protein synthesis. They can be found free in the cytoplasm or bound to the endoplasmic reticulum.',
+        },
+        {
+          id: 2, subject: 'Physics',
+          q: 'The SI unit of magnetic flux is:',
+          options: ['Tesla', 'Weber', 'Henry', 'Farad'],
+          correct: 1,
+          explanation: 'The SI unit of magnetic flux is Weber (Wb). It is defined as the magnetic flux through a surface when the magnetic field is 1 Tesla and the area is 1 m².',
+        },
+        {
+          id: 3, subject: 'Chemistry',
+          q: 'Which of the following elements has the highest first ionization energy?',
+          options: ['Lithium', 'Sodium', 'Potassium', 'Rubidium'],
+          correct: 0,
+          explanation: 'Ionization energy decreases down the group. Lithium has the highest first ionization energy among the alkali metals.',
+        },
+        {
+          id: 4, subject: 'Biology',
+          q: 'The process by which plants prepare their own food is called:',
+          options: ['Respiration', 'Photosynthesis', 'Transpiration', 'Translocation'],
+          correct: 1,
+          explanation: 'Photosynthesis is the process by which green plants and some other organisms use sunlight to synthesize foods with the help of chlorophyll.',
+        },
+        {
+          id: 5, subject: 'Physics',
+          q: 'The acceleration due to gravity on the moon is about:',
+          options: ['1/6 of Earth', '1/3 of Earth', '1/2 of Earth', 'Same as Earth'],
+          correct: 0,
+          explanation: 'The acceleration due to gravity on the moon is approximately 1.62 m/s², which is about 1/6th of Earth\'s gravity (9.8 m/s²).',
+        },
+      ],
+      gate: [
+        {
+          id: 1, subject: 'Computer Science',
+          q: 'Which data structure uses LIFO (Last In First Out) principle?',
+          options: ['Queue', 'Stack', 'Array', 'Linked List'],
+          correct: 1,
+          explanation: 'A Stack follows the LIFO (Last In First Out) principle. The last element added is the first one to be removed.',
+        },
+        {
+          id: 2, subject: 'Engineering Mathematics',
+          q: 'The Laplace transform of e^(-at) is:',
+          options: ['1/(s+a)', '1/(s-a)', 's/(s+a)', 'a/(s+a)'],
+          correct: 0,
+          explanation: 'The Laplace transform of e^(-at) is ∫₀^∞ e^(-at) e^(-st) dt = ∫₀^∞ e^(-(s+a)t) dt = 1/(s+a).',
+        },
+        {
+          id: 3, subject: 'Computer Science',
+          q: 'In TCP/IP, which layer is responsible for logical addressing?',
+          options: ['Physical', 'Data Link', 'Network', 'Transport'],
+          correct: 2,
+          explanation: 'The Network layer in the TCP/IP model is responsible for logical addressing (IP addresses) and routing.',
+        },
+        {
+          id: 4, subject: 'Engineering Mathematics',
+          q: 'The derivative of sin(x) is:',
+          options: ['cos(x)', '-sin(x)', 'tan(x)', 'sec(x)'],
+          correct: 0,
+          explanation: 'The derivative of sin(x) with respect to x is cos(x).',
+        },
+        {
+          id: 5, subject: 'Computer Science',
+          q: 'Which algorithm is used for finding the shortest path in a graph?',
+          options: ['Dijkstra\'s', 'Bubble Sort', 'Binary Search', 'Quick Sort'],
+          correct: 0,
+          explanation: 'Dijkstra\'s algorithm is used for finding the shortest path between nodes in a graph with non-negative edge weights.',
+        },
+      ],
+      cat: [
+        {
+          id: 1, subject: 'Quantitative Aptitude',
+          q: 'If 3x + 4y = 10 and 2x + 3y = 7, what is the value of x + y?',
+          options: ['2', '3', '4', '5'],
+          correct: 1,
+          explanation: 'Multiply first equation by 2: 6x + 8y = 20. Multiply second by 3: 6x + 9y = 21. Subtract: y = 1. Then 3x + 4(1) = 10 => 3x = 6 => x = 2. So x + y = 3.',
+        },
+        {
+          id: 2, subject: 'Verbal Ability',
+          q: 'Choose the synonym of "Ubiquitous":',
+          options: ['Rare', 'Omnipresent', 'Hidden', 'Temporary'],
+          correct: 1,
+          explanation: 'Ubiquitous means present everywhere or omnipresent.',
+        },
+        {
+          id: 3, subject: 'Data Interpretation',
+          q: 'In a pie chart, if sector A is 120° and total value is 360, what is the value of sector A?',
+          options: ['120', '90', '60', '30'],
+          correct: 0,
+          explanation: 'Angle is proportional to value. Total angle 360° = total value. So 120° = 120 units.',
+        },
+        {
+          id: 4, subject: 'Logical Reasoning',
+          q: 'If all roses are flowers, and some flowers are red, then:',
+          options: ['All roses are red', 'Some roses are red', 'No roses are red', 'Cannot be determined'],
+          correct: 3,
+          explanation: 'We cannot determine if some roses are red because the statements don\'t specify that.',
+        },
+        {
+          id: 5, subject: 'Quantitative Aptitude',
+          q: 'The average of 5 numbers is 20. If one number is 10, what is the average of the remaining 4?',
+          options: ['22.5', '25', '20', '17.5'],
+          correct: 0,
+          explanation: 'Sum of 5 numbers = 5 * 20 = 100. Sum of remaining 4 = 100 - 10 = 90. Average = 90/4 = 22.5.',
+        },
+      ],
+      ssc: [
+        {
+          id: 1, subject: 'General Knowledge',
+          q: 'Who was the first President of India?',
+          options: ['Jawaharlal Nehru', 'Sardar Vallabhbhai Patel', 'Dr. Rajendra Prasad', 'Dr. B.R. Ambedkar'],
+          correct: 2,
+          explanation: 'Dr. Rajendra Prasad was the first President of India, serving from 1950 to 1962.',
+        },
+        {
+          id: 2, subject: 'Mathematics',
+          q: 'What is 15% of 200?',
+          options: ['20', '25', '30', '35'],
+          correct: 2,
+          explanation: '15% of 200 = (15/100) * 200 = 30.',
+        },
+        {
+          id: 3, subject: 'English',
+          q: 'Choose the correct spelling:',
+          options: ['Recieve', 'Receive', 'Receeve', 'Recive'],
+          correct: 1,
+          explanation: 'The correct spelling is "Receive".',
+        },
+        {
+          id: 4, subject: 'General Knowledge',
+          q: 'Which is the longest river in India?',
+          options: ['Ganges', 'Yamuna', 'Brahmaputra', 'Godavari'],
+          correct: 0,
+          explanation: 'The Ganges is the longest river in India, flowing for about 2,525 km.',
+        },
+        {
+          id: 5, subject: 'Mathematics',
+          q: 'If a train travels 60 km in 1 hour, what is its speed in m/s?',
+          options: ['16.67', '20', '25', '30'],
+          correct: 0,
+          explanation: 'Speed = 60 km/h = 60 * 1000 / 3600 m/s = 60000/3600 = 16.67 m/s.',
+        },
+      ],
+      bank: [
+        {
+          id: 1, subject: 'Reasoning',
+          q: 'If A is taller than B, and B is taller than C, then:',
+          options: ['A is taller than C', 'C is taller than A', 'A and C are equal', 'Cannot be determined'],
+          correct: 0,
+          explanation: 'If A > B and B > C, then A > C.',
+        },
+        {
+          id: 2, subject: 'Quantitative',
+          q: 'What is the simple interest on ₹1000 at 5% per annum for 2 years?',
+          options: ['₹50', '₹100', '₹150', '₹200'],
+          correct: 1,
+          explanation: 'SI = P*R*T/100 = 1000*5*2/100 = ₹100.',
+        },
+        {
+          id: 3, subject: 'General Knowledge',
+          q: 'Which bank is known as the Banker\'s Bank?',
+          options: ['RBI', 'SBI', 'ICICI', 'HDFC'],
+          correct: 0,
+          explanation: 'The Reserve Bank of India (RBI) is known as the Banker\'s Bank.',
+        },
+        {
+          id: 4, subject: 'Reasoning',
+          q: 'Find the odd one out: Apple, Banana, Carrot, Mango',
+          options: ['Apple', 'Banana', 'Carrot', 'Mango'],
+          correct: 2,
+          explanation: 'Carrot is a vegetable, while others are fruits.',
+        },
+        {
+          id: 5, subject: 'Quantitative',
+          q: 'If 3 men can do a job in 4 days, how many men are needed to do it in 2 days?',
+          options: ['3', '4', '6', '8'],
+          correct: 2,
+          explanation: 'If 3 men take 4 days, 1 man takes 12 days. For 2 days, men needed = 12/2 = 6.',
+        },
+      ],
+      nda: [
+        {
+          id: 1, subject: 'Mathematics',
+          q: 'What is the area of a circle with radius 7 cm? (Use π = 22/7)',
+          options: ['154 cm²', '150 cm²', '140 cm²', '160 cm²'],
+          correct: 0,
+          explanation: 'Area = πr² = (22/7)*7*7 = 22*7 = 154 cm².',
+        },
+        {
+          id: 2, subject: 'General Knowledge',
+          q: 'Who is the Chief of Army Staff?',
+          options: ['General Bipin Rawat', 'General Manoj Mukund Naravane', 'General Anil Chauhan', 'General Upendra Dwivedi'],
+          correct: 2,
+          explanation: 'General Anil Chauhan is the current Chief of Army Staff.',
+        },
+        {
+          id: 3, subject: 'English',
+          q: 'Choose the antonym of "Brave":',
+          options: ['Cowardly', 'Bold', 'Fearless', 'Valiant'],
+          correct: 0,
+          explanation: 'Cowardly is the antonym of Brave.',
+        },
+        {
+          id: 4, subject: 'Mathematics',
+          q: 'If sinθ = 3/5, what is cosθ?',
+          options: ['4/5', '3/4', '5/3', '4/3'],
+          correct: 0,
+          explanation: 'In a 3-4-5 triangle, sinθ = opposite/hypotenuse = 3/5, cosθ = adjacent/hypotenuse = 4/5.',
+        },
+        {
+          id: 5, subject: 'General Knowledge',
+          q: 'Which is the highest military award in India?',
+          options: ['Param Vir Chakra', 'Mahavir Chakra', 'Vir Chakra', 'Ashoka Chakra'],
+          correct: 0,
+          explanation: 'Param Vir Chakra is India\'s highest military decoration awarded for most conspicuous bravery or some daring or pre-eminent valour or self-sacrifice.',
+        },
+      ],
+    };
+
+    const LEADERBOARD = [
+      { rank: 1, name: 'Arjun Mehta', score: 98.4, tests: 124, badge: '🏆', college: 'IIT Delhi' },
+      { rank: 2, name: 'Priya Nair', score: 97.1, tests: 108, badge: '🥈', college: 'AIIMS Mumbai' },
+      { rank: 3, name: 'Rahul Singh', score: 96.8, tests: 142, badge: '🥉', college: 'DU North Campus' },
+      { rank: 4, name: 'Ananya Kapoor', score: 95.3, tests: 89, badge: '⭐', college: 'NIT Trichy' },
+      { rank: 5, name: 'Karan Verma', score: 94.7, tests: 97, badge: '⭐', college: 'IIM Ahmedabad' },
+    ];
+
+    const STATS = [
+      { value: '5L+', label: 'Active Students', icon: '👥' },
+      { value: '300+', label: 'Mock Tests', icon: '📝' },
+      { value: '98%', label: 'Success Rate', icon: '🎯' },
+      { value: '15+', label: 'Exam Categories', icon: '🏅' },
+    ];
+
+    const HOW_IT_WORKS = [
+      { step: '01', title: 'Choose Your Exam', desc: 'Browse from 15+ competitive exam categories tailored to your goals.', icon: '🎯' },
+      { step: '02', title: 'Take the Mock Test', desc: 'Attempt realistic, time-bound tests mirroring the actual exam pattern.', icon: '⏱️' },
+      { step: '03', title: 'Analyse Performance', desc: 'Get deep analytics on accuracy, speed, and topic-wise strength.', icon: '📊' },
+      { step: '04', title: 'Improve & Repeat', desc: 'Focus on weak areas with curated revisions and re-attempt tests.', icon: '🚀' },
+    ];
+
+    const API_URL = '/api';
+    const STORAGE_KEYS = { active: 'examedge_active_user' };
+
+    const getActiveUser = async () => {
+      const email = localStorage.getItem(STORAGE_KEYS.active);
+      if (!email) return null;
+      try {
+        const res = await fetch(`${API_URL}/user/${encodeURIComponent(email)}`);
+        const data = await res.json();
+        if (data.ok) return data.user;
+        return null;
+      } catch (err) {
+        console.error(err);
+        return null;
+      }
+    };
+
+    const loginUser = async ({ email, password }) => {
+      try {
+        const res = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.setItem(STORAGE_KEYS.active, data.user.email);
+        }
+        return data;
+      } catch (err) {
+        return { ok: false, message: 'Network error. Make sure backend is running.' };
+      }
+    };
+
+    const createAccount = async ({ name, email, password }) => {
+      try {
+        const res = await fetch(`${API_URL}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.setItem(STORAGE_KEYS.active, data.user.email);
+        }
+        return data;
+      } catch (err) {
+        return { ok: false, message: 'Network error. Make sure backend is running.' };
+      }
+    };
+
+    const resetPassword = async ({ email, newPassword }) => {
+      try {
+        const res = await fetch(`${API_URL}/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, newPassword })
+        });
+        const data = await res.json();
+        return data;
+      } catch (err) {
+        return { ok: false, message: 'Network error. Make sure backend is running.' };
+      }
+    };
+
+    const logoutUser = () => localStorage.removeItem(STORAGE_KEYS.active);
+
+    const THEME_KEY = 'examedge_theme';
+    const getStoredTheme = () => {
+      const stored = localStorage.getItem(THEME_KEY);
+      if (stored === 'light' || stored === 'dark') return stored;
+      return 'light';
+    };
+    const saveTheme = (theme) => localStorage.setItem(THEME_KEY, theme);
+
+    const updateUserProgress = async ({ scorePercent, category = 'Demo Test', bookmarkedCount = 0 }) => {
+      const email = localStorage.getItem(STORAGE_KEYS.active);
+      if (!email) return null;
+      try {
+        const res = await fetch(`${API_URL}/user/progress`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, scorePercent, category, bookmarkedCount })
+        });
+        const data = await res.json();
+        if (data.ok) return data.user;
+        return null;
+      } catch (err) {
+        console.error(err);
+        return null;
+      }
+    };
+
+    function AuthPage({ onLogin, setPage }) {
+      const [mode, setMode] = useState('login');
+      const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
+      const [message, setMessage] = useState(null);
+
+      const handleChange = (event) => {
+        const { name, value } = event.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
+      };
+
+      const handleSubmit = async (event) => {
+        event.preventDefault();
+        setMessage(null);
+        if (mode === 'signup') {
+          if (!form.name || !form.email || !form.password || !form.confirm) {
+            return setMessage({ type: 'error', text: 'Please fill all fields.' });
+          }
+          if (form.password !== form.confirm) {
+            return setMessage({ type: 'error', text: 'Passwords do not match.' });
+          }
+          const response = await createAccount({ name: form.name.trim(), email: form.email.trim(), password: form.password });
+          if (!response.ok) {
+            return setMessage({ type: 'error', text: response.message });
+          }
+          onLogin(response.user);
+          setPage('home');
+        } else if (mode === 'login') {
+          if (!form.email || !form.password) {
+            return setMessage({ type: 'error', text: 'Enter email and password.' });
+          }
+          const response = await loginUser({ email: form.email.trim(), password: form.password });
+          if (!response.ok) {
+            return setMessage({ type: 'error', text: response.message });
+          }
+          onLogin(response.user);
+          setPage('home');
+        } else if (mode === 'forgot') {
+          if (!form.email || !form.password || !form.confirm) {
+            return setMessage({ type: 'error', text: 'Please fill all fields.' });
+          }
+          if (form.password !== form.confirm) {
+            return setMessage({ type: 'error', text: 'Passwords do not match.' });
+          }
+          const response = await resetPassword({ email: form.email.trim(), newPassword: form.password });
+          if (!response.ok) {
+            return setMessage({ type: 'error', text: response.message });
+          }
+          setMessage({ type: 'success', text: response.message });
+          setTimeout(() => {
+            setMode('login');
+            setMessage(null);
+            setForm({ name: '', email: '', password: '', confirm: '' });
+          }, 2000);
+        }
+      };
+
+      return (
+        <section className="min-h-screen pt-28 pb-20 px-6 bg-ink text-cream">
+          <div className="max-w-3xl mx-auto">
+            <div className="mb-10 text-center">
+              <p className="text-gold font-mono text-sm uppercase tracking-widest mb-3">Account Access</p>
+              <h2 className="font-display text-4xl">
+                {mode === 'login' ? 'Sign in to your account' : mode === 'signup' ? 'Create your free account' : 'Reset your password'}
+              </h2>
+              <p className="text-slate mt-3">
+                {mode === 'forgot' ? 'Enter your email and new password to reset it.' : 'Save your progress, track results, and return to tests anytime.'}
+              </p>
+            </div>
+            <div className="bg-navy/80 border border-white/10 rounded-3xl p-8">
+              <div className="flex gap-3 mb-8 justify-center">
+                {['login', 'signup'].map((tab) => (
+                  <button key={tab} onClick={() => { setMode(tab); setMessage(null); }}
+                    className={`px-6 py-3 rounded-2xl text-sm font-medium transition-all ${(mode === tab || (mode === 'forgot' && tab === 'login')) ? 'bg-gold text-ink' : 'bg-white/5 text-slate hover:bg-white/10'}`}>
+                    {tab === 'login' ? 'Login' : 'Sign Up'}
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {mode === 'signup' && (
+                  <label className="block">
+                    <span className="text-slate text-sm mb-2 inline-block">Full Name</span>
+                    <input type="text" name="name" value={form.name} onChange={handleChange}
+                      className="w-full rounded-2xl border border-white/10 bg-ink px-4 py-3 text-cream placeholder-slate focus:border-gold focus:outline-none" placeholder="Your name" />
+                  </label>
+                )}
+                <label className="block">
+                  <span className="text-slate text-sm mb-2 inline-block">Email Address</span>
+                  <input type="email" name="email" value={form.email} onChange={handleChange}
+                    className="w-full rounded-2xl border border-white/10 bg-ink px-4 py-3 text-cream placeholder-slate focus:border-gold focus:outline-none" placeholder="you@example.com" />
+                </label>
+                {(mode === 'login' || mode === 'signup' || mode === 'forgot') && (
+                  <label className="block">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-slate text-sm inline-block">{mode === 'forgot' ? 'New Password' : 'Password'}</span>
+                      {mode === 'login' && (
+                        <button type="button" onClick={() => { setMode('forgot'); setMessage(null); }} className="text-gold text-xs hover:underline">Forgot password?</button>
+                      )}
+                    </div>
+                    <input type="password" name="password" value={form.password} onChange={handleChange}
+                      className="w-full rounded-2xl border border-white/10 bg-ink px-4 py-3 text-cream placeholder-slate focus:border-gold focus:outline-none" placeholder={mode === 'forgot' ? "New password" : "Create password"} />
+                  </label>
+                )}
+                {(mode === 'signup' || mode === 'forgot') && (
+                  <label className="block">
+                    <span className="text-slate text-sm mb-2 inline-block">Confirm Password</span>
+                    <input type="password" name="confirm" value={form.confirm} onChange={handleChange}
+                      className="w-full rounded-2xl border border-white/10 bg-ink px-4 py-3 text-cream placeholder-slate focus:border-gold focus:outline-none" placeholder="Repeat password" />
+                  </label>
+                )}
+                {message && (
+                  <div className={`rounded-2xl px-4 py-3 text-sm ${message.type === 'error' ? 'bg-rose/10 text-rose' : 'bg-emerald/10 text-emerald'}`}>
+                    {message.text}
+                  </div>
+                )}
+                <button type="submit"
+                  className="w-full bg-gradient-to-r from-gold to-gold-light text-ink py-4 rounded-2xl font-semibold hover:opacity-90 transition-all">
+                  {mode === 'login' ? 'Login' : mode === 'signup' ? 'Create Account' : 'Reset Password'}
+                </button>
+                {mode !== 'forgot' && (
+                  <p className="text-center text-slate text-sm">
+                    {mode === 'login' ? 'New to ExamEdge?' : 'Already have an account?'}
+                    <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(null); }}
+                      className="text-gold ml-2 underline underline-offset-2">{mode === 'login' ? 'Sign up' : 'Login'}</button>
+                  </p>
+                )}
+                {mode === 'forgot' && (
+                  <p className="text-center text-slate text-sm">
+                    Remember your password?
+                    <button type="button" onClick={() => { setMode('login'); setMessage(null); }}
+                      className="text-gold ml-2 underline underline-offset-2">Back to login</button>
+                  </p>
+                )}
+              </form>
+            </div>
+          </div>
+        </section>
+      );
+
+    }
+
+    function UserProgressCard({ user, setPage }) {
+      const progress = user.progress || {};
+      const avgScore = progress.testsTaken > 0 ? Math.round((progress.highestScore + (progress.lastScore || 0)) / 2) : 0;
+      const improvement = progress.lastScore && progress.highestScore ? progress.lastScore - progress.highestScore : 0;
+      const streak = progress.testsTaken > 0 ? Math.min(progress.testsTaken, 7) : 0; // Mock streak calculation
+
+      return (
+        <section className="py-16 px-6 max-w-7xl mx-auto">
+          <div className="mb-8">
+            <h2 className="font-display text-3xl text-cream mb-2">Welcome back, {user.name.split(' ')[0]}! 👋</h2>
+            <p className="text-slate font-body">Here's your learning progress at a glance</p>
+          </div>
+
+          {/* Main Stats Grid */}
+          <div className="grid gap-6 md:grid-cols-4 mb-8">
+            <div className="bg-navy/70 border border-white/10 rounded-3xl p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-emerald/20 flex items-center justify-center mx-auto mb-3">
+                <span className="text-2xl">📊</span>
+              </div>
+              <p className="text-slate text-xs uppercase font-mono tracking-widest mb-2">Tests Taken</p>
+              <p className="font-display text-3xl text-emerald">{progress.testsTaken || 0}</p>
+              <p className="text-slate/60 text-xs mt-1">Total attempts</p>
+            </div>
+
+            <div className="bg-navy/70 border border-white/10 rounded-3xl p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-gold/20 flex items-center justify-center mx-auto mb-3">
+                <span className="text-2xl">🏆</span>
+              </div>
+              <p className="text-slate text-xs uppercase font-mono tracking-widest mb-2">Best Score</p>
+              <p className="font-display text-3xl text-gold">{progress.highestScore ?? 0}%</p>
+              <p className="text-slate/60 text-xs mt-1">Personal record</p>
+            </div>
+
+            <div className="bg-navy/70 border border-white/10 rounded-3xl p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-blue/20 flex items-center justify-center mx-auto mb-3">
+                <span className="text-2xl">📈</span>
+              </div>
+              <p className="text-slate text-xs uppercase font-mono tracking-widest mb-2">Avg Score</p>
+              <p className="font-display text-3xl text-blue-400">{avgScore}%</p>
+              <p className="text-slate/60 text-xs mt-1">Across all tests</p>
+            </div>
+
+            <div className="bg-navy/70 border border-white/10 rounded-3xl p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-purple/20 flex items-center justify-center mx-auto mb-3">
+                <span className="text-2xl">🔥</span>
+              </div>
+              <p className="text-slate text-xs uppercase font-mono tracking-widest mb-2">Study Streak</p>
+              <p className="font-display text-3xl text-purple-400">{streak}</p>
+              <p className="text-slate/60 text-xs mt-1">Days in a row</p>
+            </div>
+          </div>
+
+          {/* Performance Insights */}
+          <div className="grid gap-6 md:grid-cols-2 mb-8">
+            {/* Recent Performance */}
+            <div className="bg-navy/70 border border-white/10 rounded-3xl p-6">
+              <h3 className="font-display text-xl text-cream mb-4">Recent Performance</h3>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-slate font-body text-sm">Last Test Score</span>
+                  <span className="text-gold font-mono font-bold text-lg">{progress.lastScore !== null ? `${progress.lastScore}%` : '—'}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate font-body text-sm">Test Category</span>
+                  <span className="text-cream font-body text-sm">{progress.lastTest || 'No test taken'}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate font-body text-sm">Date</span>
+                  <span className="text-slate/60 font-mono text-sm">{progress.lastDate || '—'}</span>
+                </div>
+                {improvement !== 0 && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate font-body text-sm">vs Best Score</span>
+                    <span className={`font-mono font-bold ${improvement > 0 ? 'text-emerald' : 'text-rose'}`}>
+                      {improvement > 0 ? '+' : ''}{improvement}%
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Progress Visualization */}
+            <div className="bg-navy/70 border border-white/10 rounded-3xl p-6">
+              <h3 className="font-display text-xl text-cream mb-4">Progress Overview</h3>
+              <div className="space-y-4">
+                {/* Score Progress Bar */}
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-slate font-body">Overall Progress</span>
+                    <span className="text-gold font-mono">{progress.highestScore ?? 0}%</span>
+                  </div>
+                  <div className="w-full bg-white/10 rounded-full h-3 overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-gold to-gold-light rounded-full transition-all duration-1000"
+                      style={{ width: `${progress.highestScore ?? 0}%` }} />
+                  </div>
+                </div>
+
+                {/* Tests Taken Progress */}
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="text-slate font-body">Tests Completed</span>
+                    <span className="text-emerald font-mono">{progress.testsTaken || 0}/50</span>
+                  </div>
+                  <div className="w-full bg-white/10 rounded-full h-3 overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-emerald to-emerald-light rounded-full transition-all duration-1000"
+                      style={{ width: `${Math.min((progress.testsTaken || 0) / 50 * 100, 100)}%` }} />
+                  </div>
+                </div>
+
+                {/* Streak Indicator */}
+                <div className="flex items-center gap-3 mt-4">
+                  <span className="text-slate font-body text-sm">Current Streak:</span>
+                  <div className="flex gap-1">
+                    {Array.from({ length: 7 }).map((_, i) => (
+                      <div key={i} className={`w-6 h-6 rounded-full ${i < streak ? 'bg-gold' : 'bg-white/10'}`} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="bg-navy/70 border border-white/10 rounded-3xl p-6">
+            <h3 className="font-display text-xl text-cream mb-4">Quick Actions</h3>
+            <div className="grid gap-4 md:grid-cols-3">
+              <button onClick={() => setPage('test-upsc')}
+                className="flex items-center gap-3 p-4 rounded-2xl bg-gold/10 border border-gold/20 hover:bg-gold/20 transition-all text-left">
+                <span className="text-2xl">🎯</span>
+                <div>
+                  <div className="text-cream font-body font-semibold">Take Practice Test</div>
+                  <div className="text-slate text-sm">Start a new mock test</div>
+                </div>
+              </button>
+
+              <button onClick={() => setPage('tests')}
+                className="flex items-center gap-3 p-4 rounded-2xl bg-blue/10 border border-blue/20 hover:bg-blue/20 transition-all text-left">
+                <span className="text-2xl">📚</span>
+                <div>
+                  <div className="text-cream font-body font-semibold">Browse Categories</div>
+                  <div className="text-slate text-sm">Explore exam categories</div>
+                </div>
+              </button>
+
+              <button onClick={() => setPage('leaderboard')}
+                className="flex items-center gap-3 p-4 rounded-2xl bg-purple/10 border border-purple/20 hover:bg-purple/20 transition-all text-left">
+                <span className="text-2xl">🏅</span>
+                <div>
+                  <div className="text-cream font-body font-semibold">View Leaderboard</div>
+                  <div className="text-slate text-sm">See top performers</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // ─── COMPONENTS ──────────────────────────────────────────────────────────────
+
+    function Navbar({ currentPage, setPage, user, onLogout, theme, onToggleTheme }) {
+      const [scrolled, setScrolled] = useState(false);
+      const [menuOpen, setMenuOpen] = useState(false);
+      useEffect(() => {
+        const fn = () => setScrolled(window.scrollY > 40);
+        window.addEventListener('scroll', fn);
+        return () => window.removeEventListener('scroll', fn);
+      }, []);
+      return (
+        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'py-3' : 'py-5'}`}>
+          <div className="max-w-7xl mx-auto px-6">
+            <div className={`nav-pill rounded-2xl px-6 py-3 flex items-center justify-between transition-all duration-300 ${scrolled ? 'shadow-2xl' : ''}`}>
+              <button onClick={() => setPage('home')} className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-gold to-gold-light flex items-center justify-center text-ink font-display font-black text-lg">E</div>
+                <span className="font-display text-xl font-bold text-cream">Exam<span className="text-gold">Edge</span></span>
+              </button>
+              <div className="hidden md:flex items-center gap-8">
+                {['home', 'tests', 'leaderboard'].map(p => (
+                  <button key={p} onClick={() => setPage(p)}
+                    className={`text-sm font-body font-medium capitalize transition-colors duration-200 ${currentPage === p ? 'text-gold' : 'text-slate hover:text-cream'}`}>
+                    {p === 'home' ? 'Home' : p === 'tests' ? 'Tests' : 'Leaderboard'}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3">
+                <button onClick={onToggleTheme}
+                  className="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-xl border border-white/10 text-cream hover:text-gold hover:border-gold transition-all duration-200">
+                  {theme === 'dark' ? '☀️' : '🌙'}
+                </button>
+                <button onClick={() => setPage('test-upsc')}
+                  className="hidden md:inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-light text-ink text-sm font-body font-semibold px-5 py-2.5 rounded-xl hover:opacity-90 transition-all duration-200 hover:scale-105">
+                  <span>Start Test</span>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                </button>
+                {user ? (
+                  <>
+                    <button onClick={() => setPage('profile')}
+                      className="hidden md:inline-flex items-center gap-2 border border-white/15 text-cream text-sm font-body font-medium px-5 py-2.5 rounded-xl hover:border-gold/40 hover:text-gold transition-all duration-200">
+                      Hi, {user.name.split(' ')[0]}
+                    </button>
+                    <button onClick={() => { onLogout(); setPage('home'); }}
+                      className="hidden md:inline-flex items-center gap-2 border border-rose/30 text-rose text-sm font-body font-medium px-5 py-2.5 rounded-xl hover:bg-rose/10 transition-all duration-200">
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <button onClick={() => setPage('auth')}
+                    className="hidden md:inline-flex items-center gap-2 bg-white/5 text-cream text-sm font-body font-medium px-5 py-2.5 rounded-xl hover:bg-white/10 transition-all duration-200">
+                    Login
+                  </button>
+                )}
+                <button onClick={onToggleTheme} className="md:hidden text-cream border border-white/10 rounded-xl p-2 hover:text-gold transition-colors duration-200">
+                  {theme === 'dark' ? '☀️' : '🌙'}
+                </button>
+                <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-cream">
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={menuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            {menuOpen && (
+              <div className="mt-2 nav-pill rounded-2xl px-6 py-4 flex flex-col gap-4 md:hidden">
+                {(user ? ['home', 'profile', 'tests', 'leaderboard', 'test-upsc'] : ['home', 'tests', 'leaderboard', 'test-upsc', 'auth']).map(p => (
+                  <button key={p} onClick={() => { setPage(p); setMenuOpen(false); }}
+                    className={`text-sm font-body text-left capitalize transition-colors ${currentPage === p ? 'text-gold' : 'text-slate hover:text-cream'}`}>
+                    {p === 'test-upsc' ? '▶ Start Demo Test' : p === 'auth' ? 'Login' : p}
+                  </button>
+                ))}
+                <button onClick={() => { onToggleTheme(); setMenuOpen(false); }}
+                  className="text-sm font-body text-left text-cream hover:text-gold transition-colors">
+                  {theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                </button>
+                {user && (
+                  <button onClick={() => { onLogout(); setPage('home'); setMenuOpen(false); }}
+                    className="text-sm font-body text-left text-rose hover:text-cream transition-colors">
+                    Logout
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </nav>
+      );
+    }
+
+    function CountUp({ target, suffix = '', duration = 2000 }) {
+      const [count, setCount] = useState(0);
+      const ref = useRef(null);
+      useEffect(() => {
+        const num = parseFloat(target.replace(/[^0-9.]/g, ''));
+        const start = Date.now();
+        const timer = setInterval(() => {
+          const elapsed = Date.now() - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setCount(Math.floor(eased * num));
+          if (progress >= 1) clearInterval(timer);
+        }, 16);
+        return () => clearInterval(timer);
+      }, [target]);
+      return <span>{count}{target.includes('L') ? 'L' : target.includes('%') ? '' : ''}{suffix}</span>;
+    }
+
+    function HeroSection({ setPage }) {
+      const [visible, setVisible] = useState(false);
+      useEffect(() => { const t = setTimeout(() => setVisible(true), 100); return () => clearTimeout(t); }, []);
+      return (
+        <section className="relative min-h-screen mesh-bg flex items-center justify-center overflow-hidden pt-24">
+          {/* Decorative circles */}
+          <div className="absolute top-20 right-10 w-96 h-96 rounded-full border border-gold/10 opacity-30" style={{ animation: 'float 8s ease-in-out infinite' }} />
+          <div className="absolute bottom-20 left-10 w-64 h-64 rounded-full border border-azure/10 opacity-20" style={{ animation: 'float 10s ease-in-out infinite reverse' }} />
+          <div className="absolute top-1/3 left-1/4 w-2 h-2 rounded-full bg-gold opacity-60" style={{ animation: 'float 5s ease-in-out infinite' }} />
+          <div className="absolute top-1/2 right-1/4 w-1.5 h-1.5 rounded-full bg-azure opacity-40" style={{ animation: 'float 7s ease-in-out infinite reverse' }} />
+
+          {/* Crazy Particles */}
+          <div className="particles">
+            {Array.from({ length: 20 }).map((_, i) => (
+              <div key={i} className="particle" style={{
+                left: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 10}s`,
+                animationDuration: `${8 + Math.random() * 4}s`
+              }} />
+            ))}
+          </div>
+
+          {/* Morphing Shapes */}
+          <div className="morph-shape" style={{ top: '20%', left: '10%', animationDelay: '0s' }} />
+          <div className="morph-shape" style={{ top: '60%', right: '15%', animationDelay: '2s' }} />
+          <div className="morph-shape" style={{ bottom: '30%', left: '20%', animationDelay: '4s' }} />
+
+          <div className="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-16 items-center">
+            {/* Left */}
+            <div className={`transition-all duration-1000 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+              <div className="inline-flex items-center gap-2 tag-chip rounded-full px-4 py-1.5 text-xs font-mono font-medium mb-8">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald inline-block animate-pulse" />
+                India's #1 Competitive Exam Platform
+              </div>
+              <h1 className="font-display text-5xl md:text-6xl lg:text-7xl leading-[1.05] text-cream mb-6">
+                <span className="block">Master Every</span>
+                <span className="shimmer-text block">Exam.</span>
+                <span className="block text-slate text-4xl md:text-5xl font-bold mt-1">Ace Your Future.</span>
+              </h1>
+              <p className="font-body text-slate text-lg leading-relaxed mb-10 max-w-lg">
+                Practise with India's most accurate mock tests for UPSC, JEE, NEET, GATE, CAT & more. Real exam patterns. Deep analytics. Zero guesswork.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <button onClick={() => setPage('tests')}
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-light text-ink font-body font-semibold px-8 py-4 rounded-2xl hover:opacity-90 transition-all duration-200 hover:scale-105 shadow-lg shadow-gold/20 animate-pulse-gold glow-element">
+                  Explore Tests
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                </button>
+                <button onClick={() => setPage('test-upsc')}
+                  className="inline-flex items-center gap-2 border border-gold/30 text-cream font-body font-medium px-8 py-4 rounded-2xl hover:border-gold/70 hover:bg-gold/5 transition-all duration-200" style={{ boxShadow: '0 0 0 1px rgba(20,184,166,0.3)' }}>
+                  <svg className="w-5 h-5 text-gold" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                  Demo Test
+                </button>
+              </div>
+              {/* Mini stats */}
+              <div className="flex flex-wrap gap-6 mt-12">
+                {STATS.map((s, i) => (
+                  <div key={i} className={`transition-all duration-700`} style={{ transitionDelay: `${i * 150 + 600}ms`, opacity: visible ? 1 : 0, transform: visible ? 'none' : 'translateY(10px)' }}>
+                    <div className="text-2xl font-display font-bold text-gold">{visible ? <CountUp target={s.value} duration={1800} /> : '0'}{s.value.includes('%') ? '%' : s.value.includes('+') && !s.value.includes('L') ? '+' : ''}</div>
+                    <div className="text-xs text-slate font-body mt-0.5">{s.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {/* Right — Mock Test Card */}
+            <div className={`hidden md:block transition-all duration-1000 delay-300 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+              <div className="relative">
+                <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-gold/10 via-transparent to-azure/10 blur-2xl" />
+                <div className="relative bg-navy/80 border border-gold/20 rounded-3xl p-8 backdrop-blur-sm" style={{ animation: 'float 7s ease-in-out infinite' }}>
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <p className="text-slate text-xs font-mono mb-1">UPSC PRELIMS 2024</p>
+                      <h3 className="text-cream font-display text-xl">General Studies — I</h3>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-gold font-mono text-2xl font-bold">23:47</div>
+                      <div className="text-slate text-xs">remaining</div>
+                    </div>
+                  </div>
+                  <div className="gold-line mb-6 opacity-40" />
+                  <p className="text-cream/80 font-body text-sm leading-relaxed mb-5">
+                    Which constitutional amendment inserted the word 'Socialist' and 'Secular' into the Preamble?
+                  </p>
+                  <div className="space-y-2.5">
+                    {['42nd Amendment Act', '44th Amendment Act', '46th Amendment Act', '52nd Amendment Act'].map((opt, i) => (
+                      <div key={i} className={`flex items-center gap-3 rounded-xl px-4 py-3 border transition-all cursor-pointer
+                    ${i === 0 ? 'border-gold/50 bg-gold/10 text-gold' : 'border-white/10 text-slate hover:border-white/25 hover:text-cream'}`}>
+                        <div className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center text-xs
+                      ${i === 0 ? 'border-gold bg-gold text-ink font-bold' : 'border-slate/40'}`}>
+                          {i === 0 && '✓'}
+                        </div>
+                        <span className="font-body text-sm">{opt}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-6 flex items-center justify-between">
+                    <div className="flex gap-1">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <div key={i} className={`h-1.5 rounded-full ${i === 0 ? 'w-6 bg-gold' : 'w-3 bg-white/15'}`} />
+                      ))}
+                    </div>
+                    <span className="text-slate text-xs font-mono">Q 1 of 100</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Scroll indicator */}
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+            <span className="text-slate text-xs font-mono tracking-widest uppercase">Scroll</span>
+            <div className="w-0.5 h-10 bg-gradient-to-b from-gold to-transparent rounded-full" />
+          </div>
+        </section>
+      );
+    }
+
+    function StatsBar() {
+      return (
+        <div className="bg-navy/50 border-y border-gold/10 py-6 overflow-hidden">
+          <div className="max-w-7xl mx-auto px-6 flex flex-wrap justify-center md:justify-between gap-6 md:gap-0">
+            {STATS.map((s, i) => (
+              <div key={i} className="flex items-center gap-4">
+                <span className="text-3xl">{s.icon}</span>
+                <div>
+                  <div className="font-display text-2xl font-bold text-gold">{s.value}</div>
+                  <div className="text-slate text-xs font-body">{s.label}</div>
+                </div>
+                {i < STATS.length - 1 && <div className="hidden md:block w-px h-10 bg-white/10 ml-6" />}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function HowItWorks() {
+      return (
+        <section className="py-24 px-6 max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <p className="text-gold font-mono text-sm tracking-widest uppercase mb-3">The Process</p>
+            <h2 className="font-display text-4xl md:text-5xl text-cream">How It <span className="shimmer-text">Works</span></h2>
+          </div>
+          <div className="grid md:grid-cols-4 gap-6">
+            {HOW_IT_WORKS.map((step, i) => (
+              <div key={i} className="relative group">
+                {i < HOW_IT_WORKS.length - 1 && (
+                  <div className="hidden md:block absolute top-10 left-full w-full h-px bg-gradient-to-r from-gold/30 to-transparent z-0 -translate-y-1/2" />
+                )}
+                <div className="relative bg-navy/60 border border-white/10 rounded-2xl p-7 hover:border-gold/30 transition-all duration-300 card-glow">
+                  <div className="text-4xl mb-4">{step.icon}</div>
+                  <div className="font-mono text-gold/40 text-xs mb-2">{step.step}</div>
+                  <h3 className="font-display text-lg text-cream mb-2">{step.title}</h3>
+                  <p className="font-body text-slate text-sm leading-relaxed">{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    function CategoryCard({ cat, setPage, delay }) {
+      return (
+        <div className="category-card relative bg-navy/50 border border-white/10 rounded-3xl p-8 cursor-pointer group transition-all duration-300 card-glow overflow-hidden hover:-translate-y-2 shadow-lg hover:shadow-2xl"
+          style={{ borderTop: `4px solid ${cat.color}40`, animationDelay: `${delay}ms` }}
+          onClick={() => setPage(`test-${cat.id}`)}>
+          <div className="absolute top-0 right-0 w-40 h-40 rounded-full blur-3xl opacity-10" style={{ background: cat.color, transform: 'translate(30%, -30%)' }} />
+          <div className="flex items-start justify-between mb-6">
+            <span className="text-5xl">{cat.icon}</span>
+            <div className="text-right">
+              <div className="text-sm font-mono text-slate">{cat.students} students</div>
+              <div className="text-sm font-mono mt-1 px-3 py-1 rounded-full" style={{ background: `${cat.color}20`, color: cat.color }}>{cat.difficulty}</div>
+            </div>
+          </div>
+          <h3 className="font-display text-2xl text-cream mb-2 group-hover:text-gold transition-colors">{cat.name}</h3>
+          <p className="text-slate text-sm font-body mb-6">{cat.tests} Mock Tests Available</p>
+          <div className="flex flex-wrap gap-2 mb-8">
+            {cat.tags.map(t => (
+              <span key={t} className="text-xs font-mono px-3 py-1 rounded-full tag-chip border border-white/5">{t}</span>
+            ))}
+          </div>
+          <button className="w-full py-3.5 rounded-xl text-base font-body font-semibold border transition-all duration-200 border-white/15 text-slate group-hover:border-gold/50 group-hover:text-gold group-hover:bg-gold/5">
+            View Tests →
+          </button>
+        </div>
+      );
+    }
+
+    function TestsPage({ setPage }) {
+      const [search, setSearch] = useState('');
+      const filtered = CATEGORIES.filter(c =>
+        c.name.toLowerCase().includes(search.toLowerCase()) ||
+        c.tags.some(t => t.toLowerCase().includes(search.toLowerCase()))
+      );
+      return (
+        <section className="min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-gold font-mono text-sm tracking-widest uppercase mb-3">All Categories</p>
+            <h2 className="font-display text-4xl md:text-5xl text-cream mb-4">Choose Your <span className="shimmer-text">Exam</span></h2>
+            <p className="text-slate font-body max-w-xl mx-auto">Browse 300+ mock tests across 15+ categories. Crafted by toppers and subject experts.</p>
+          </div>
+          <div className="relative max-w-md mx-auto mb-12">
+            <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <input value={search} onChange={e => setSearch(e.target.value)}
+              className="w-full bg-navy/60 border border-white/15 rounded-2xl py-4 pl-12 pr-5 text-cream font-body placeholder-slate/50 focus:outline-none focus:border-gold/50 transition-colors"
+              placeholder="Search exam category or topic…" />
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filtered.map((cat, i) => <CategoryCard key={cat.id} cat={cat} setPage={setPage} delay={i * 80} />)}
+            {filtered.length === 0 && (
+              <div className="col-span-3 text-center py-20">
+                <span className="text-5xl">🔍</span>
+                <p className="text-slate font-body mt-4">No categories found for "{search}"</p>
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
+
+    function LeaderboardPage() {
+      return (
+        <section className="min-h-screen pt-28 pb-20 px-6 max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-gold font-mono text-sm tracking-widest uppercase mb-3">Hall of Fame</p>
+            <h2 className="font-display text-4xl md:text-5xl text-cream mb-4">Top <span className="shimmer-text">Achievers</span></h2>
+            <p className="text-slate font-body">Monthly leaderboard based on average score across all tests attempted.</p>
+          </div>
+          {/* Podium */}
+          <div className="flex justify-center items-end gap-4 mb-12">
+            {[LEADERBOARD[1], LEADERBOARD[0], LEADERBOARD[2]].map((u, i) => {
+              const heights = ['h-28', 'h-36', 'h-24'];
+              const colors = ['#C0C0C0', '#D4A843', '#CD7F32'];
+              const positions = ['2nd', '1st', '3rd'];
+              return (
+                <div key={u.rank} className="flex flex-col items-center gap-2">
+                  <div className="text-3xl">{u.badge}</div>
+                  <div className="text-cream font-body text-sm font-medium">{u.name.split(' ')[0]}</div>
+                  <div className="text-gold font-mono text-lg font-bold">{u.score}%</div>
+                  <div className={`w-20 ${heights[i]} rounded-t-xl flex items-end justify-center pb-3`} style={{ background: `${colors[i]}20`, border: `1px solid ${colors[i]}40` }}>
+                    <span className="font-display text-2xl font-bold" style={{ color: colors[i] }}>{positions[i]}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {/* Table */}
+          <div className="bg-navy/50 border border-white/10 rounded-3xl overflow-hidden">
+            <div className="grid grid-cols-5 px-6 py-3 text-xs font-mono text-slate/60 uppercase tracking-wider border-b border-white/10">
+              <span>Rank</span><span className="col-span-2">Student</span><span className="text-right">Score</span><span className="text-right">Tests</span>
+            </div>
+            {LEADERBOARD.map((u, i) => (
+              <div key={u.rank} className={`grid grid-cols-5 px-6 py-5 items-center hover:bg-white/5 transition-colors ${i < LEADERBOARD.length - 1 ? 'border-b border-white/5' : ''}`}>
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl">{u.badge}</span>
+                </div>
+                <div className="col-span-2">
+                  <div className="text-cream font-body font-medium">{u.name}</div>
+                  <div className="text-slate text-xs font-mono mt-0.5">{u.college}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono font-bold text-gold">{u.score}%</div>
+                  <div className="mt-1.5 h-1.5 bg-white/10 rounded-full overflow-hidden w-24 ml-auto">
+                    <div className="h-full bg-gradient-to-r from-gold to-gold-light rounded-full progress-bar" style={{ '--target-width': `${u.score}%` }} />
+                  </div>
+                </div>
+                <div className="text-right font-mono text-slate text-sm">{u.tests}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    function TestDemoPage({ setPage, onSaveScore, category = 'upsc' }) {
+      const questions = QUESTIONS[category] || QUESTIONS.upsc;
+      const [current, setCurrent] = useState(0);
+      const [selected, setSelected] = useState({});
+      const [submitted, setSubmitted] = useState(false);
+      const [showExplanation, setShowExplanation] = useState(false);
+      const [timeLeft, setTimeLeft] = useState(600);
+      const [toast, setToast] = useState(null);
+      const [bookmarked, setBookmarked] = useState({});
+
+      const q = questions[current];
+      const isAnswered = selected[q.id] !== undefined;
+      const isCorrect = selected[q.id] === q.correct;
+
+      useEffect(() => {
+        if (submitted) return;
+        const t = setInterval(() => {
+          setTimeLeft(prev => {
+            if (prev <= 1) { clearInterval(t); setSubmitted(true); return 0; }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(t);
+      }, [submitted]);
+
+      const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const secs = String(timeLeft % 60).padStart(2, '0');
+      const urgent = timeLeft < 60;
+
+      const score = Object.entries(selected).filter(([id, ans]) => {
+        const q = questions.find(q => q.id === parseInt(id));
+        return q && ans === q.correct;
+      }).length;
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 2500);
+      };
+
+      const handleNext = () => {
+        if (current < questions.length - 1) setCurrent(c => c + 1);
+        setShowExplanation(false);
+      };
+      const handlePrev = () => {
+        if (current > 0) setCurrent(c => c - 1);
+        setShowExplanation(false);
+      };
+      const handleSubmit = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (Object.keys(selected).length < questions.length) {
+          showToast(`⚠️ ${questions.length - Object.keys(selected).length} question(s) unanswered`);
+        }
+        const total = questions.length;
+        const scorePercent = Math.round((score / total) * 100);
+        setSubmitted(true);
+        if (onSaveScore) {
+          onSaveScore({ scorePercent, bookmarkedCount: Object.values(bookmarked).filter(Boolean).length });
+        }
+      };
+
+      if (submitted) {
+        const total = questions.length;
+        const pct = Math.round((score / total) * 100);
+        const correct = score;
+        const wrong = Object.values(selected).filter((ans, i) => {
+          const qid = Object.keys(selected)[i];
+          const q = questions.find(q => q.id === parseInt(qid));
+          return q && ans !== q.correct;
+        }).length;
+        const skipped = total - Object.keys(selected).length;
+        const timeTaken = 600 - timeLeft;
+        const minsTaken = Math.floor(timeTaken / 60);
+        const secsTaken = timeTaken % 60;
+        const accuracy = correct > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+        const avgTimePerQ = Math.round(timeTaken / total);
+
+        // Subject-wise performance
+        const subjectStats = {};
+        questions.forEach(q => {
+          if (!subjectStats[q.subject]) {
+            subjectStats[q.subject] = { total: 0, correct: 0, wrong: 0, skipped: 0 };
+          }
+          subjectStats[q.subject].total++;
+          const ans = selected[q.id];
+          if (ans === undefined) {
+            subjectStats[q.subject].skipped++;
+          } else if (ans === q.correct) {
+            subjectStats[q.subject].correct++;
+          } else {
+            subjectStats[q.subject].wrong++;
+          }
+        });
+
+        return (
+          <section className="min-h-screen pt-24 pb-20 px-6 max-w-4xl mx-auto stagger-item">
+            <div className="text-center mb-10 stagger-item">
+              <div className="text-6xl mb-4">{pct >= 80 ? '🏆' : pct >= 60 ? '🎯' : '📚'}</div>
+              <h2 className="font-display text-4xl text-cream mb-2">Test Complete!</h2>
+              <p className="text-slate font-body">Mock Test — {CATEGORIES.find(c => c.id === category)?.name || 'General'}</p>
+            </div>
+            {/* Score ring */}
+            <div className="flex justify-center mb-10 stagger-item">
+              <div className="relative w-48 h-48">
+                <svg className="progress-ring w-full h-full" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="8" />
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="url(#scoreGrad)" strokeWidth="8" strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 42}`}
+                    strokeDashoffset={`${2 * Math.PI * 42 * (1 - pct / 100)}`}
+                    style={{ transition: 'stroke-dashoffset 1.5s ease' }} />
+                  <defs>
+                    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#14B8A6" />
+                      <stop offset="100%" stopColor="#5EEAD4" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="font-display text-4xl font-bold text-gold">{pct}%</span>
+                  <span className="text-slate text-xs font-mono">Overall Score</span>
+                </div>
+              </div>
+            </div>
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-4 mb-8 stagger-item">
+              {[
+                { label: 'Correct', value: correct, color: '#10B981', icon: '✓' },
+                { label: 'Wrong', value: wrong, color: '#F43F5E', icon: '✗' },
+                { label: 'Skipped', value: skipped, color: '#8A96A8', icon: '—' },
+              ].map((s, i) => (
+                <div key={i} className="bg-navy/50 border border-white/10 rounded-2xl p-5 text-center stagger-item" style={{ borderTop: `2px solid ${s.color}60` }}>
+                  <div className="text-3xl font-display font-bold mb-1" style={{ color: s.color }}>{s.value}</div>
+                  <div className="text-slate text-sm font-body">{s.label}</div>
+                </div>
+              ))}
+            </div>
+            {/* Detailed Analysis */}
+            <div className="grid md:grid-cols-2 gap-6 mb-8 stagger-item">
+              {/* Time Analysis */}
+              <div className="bg-navy/50 border border-white/10 rounded-3xl p-6 stagger-item">
+                <h3 className="font-display text-lg text-cream mb-4">Time Analysis</h3>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate font-body text-sm">Time Taken</span>
+                    <span className="text-gold font-mono font-bold">{minsTaken}:{secsTaken.toString().padStart(2, '0')}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate font-body text-sm">Avg. Time per Question</span>
+                    <span className="text-gold font-mono font-bold">{avgTimePerQ}s</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate font-body text-sm">Accuracy</span>
+                    <span className="text-gold font-mono font-bold">{accuracy}%</span>
+                  </div>
+                </div>
+              </div>
+              {/* Subject-wise Performance */}
+              <div className="bg-navy/50 border border-white/10 rounded-3xl p-6 stagger-item">
+                <h3 className="font-display text-lg text-cream mb-4">Subject-wise Performance</h3>
+                <div className="space-y-3">
+                  {Object.entries(subjectStats).map(([subject, stats]) => {
+                    const subjPct = Math.round((stats.correct / stats.total) * 100);
+                    return (
+                      <div key={subject} className="flex items-center justify-between stagger-item">
+                        <span className="text-slate font-body text-sm">{subject}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-gold font-mono text-sm">{stats.correct}/{stats.total}</span>
+                          <span className="text-slate/60 font-mono text-xs">({subjPct}%)</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+            {/* Review */}
+            <div className="bg-navy/50 border border-white/10 rounded-3xl overflow-hidden mb-8 stagger-item">
+              <div className="px-6 py-4 border-b border-white/10">
+                <h3 className="font-display text-lg text-cream">Question Review</h3>
+              </div>
+              {questions.map((q, i) => {
+                const ans = selected[q.id];
+                const correct = ans === q.correct;
+                const answered = ans !== undefined;
+                return (
+                  <div key={q.id} className={`px-6 py-4 border-b border-white/5 flex gap-4 items-start ${i === questions.length - 1 ? 'border-0' : ''}`}>
+                    <div className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold mt-0.5
+                  ${!answered ? 'bg-slate/20 text-slate' : correct ? 'bg-emerald/20 text-emerald' : 'bg-rose/20 text-rose'}`}>
+                      {!answered ? '—' : correct ? '✓' : '✗'}
+                    </div>
+                    <div>
+                      <p className="text-cream/80 font-body text-sm mb-1 leading-relaxed">{q.q}</p>
+                      {answered && !correct && (
+                        <p className="text-xs font-mono text-emerald">Correct: {q.options[q.correct]}</p>
+                      )}
+                      {answered && !correct && (
+                        <p className="text-xs font-mono text-rose/80 mt-0.5">Your answer: {q.options[ans]}</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex gap-4 stagger-item">
+              <button onClick={() => { setCurrent(0); setSelected({}); setSubmitted(false); setShowExplanation(false); setTimeLeft(600); }}
+                className="flex-1 bg-gradient-to-r from-gold to-gold-light text-ink font-body font-semibold py-4 rounded-2xl hover:opacity-90 transition-all hover:scale-105">
+                Retake Test
+              </button>
+              <button onClick={() => setPage('tests')}
+                className="flex-1 border border-white/20 text-cream font-body font-medium py-4 rounded-2xl hover:border-gold/40 hover:bg-gold/5 transition-all">
+                Browse Tests
+              </button>
+            </div>
+          </section>
+        );
+      }
+
+      return (
+        <section className="min-h-screen pt-20 pb-10 px-4 md:px-6 max-w-5xl mx-auto stagger-item">
+          {toast && (
+            <div className="fixed top-24 right-6 bg-navy border border-gold/40 text-cream font-body text-sm px-5 py-3 rounded-2xl shadow-2xl toast-enter z-50 stagger-item">
+              {toast}
+            </div>
+          )}
+          {/* Header bar */}
+          <div className="sticky top-20 z-30 nav-pill rounded-2xl px-5 py-3 flex items-center justify-between mb-6 stagger-item">
+            <div>
+              <p className="text-slate text-xs font-mono">UPSC MOCK TEST</p>
+              <p className="text-cream font-body text-sm font-medium">General Studies — Demo</p>
+            </div>
+            <div className={`flex items-center gap-2 font-mono text-xl font-bold ${urgent ? 'text-rose timer-urgent' : 'text-gold'}`}>
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              {mins}:{secs}
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="text-slate text-sm font-mono">{Object.keys(selected).length}/{questions.length} answered</div>
+              <button type="button" onClick={handleSubmit}
+                className="bg-gradient-to-r from-gold to-gold-light text-ink text-sm font-body font-semibold px-5 py-2 rounded-xl hover:opacity-90 transition-all">
+                Submit
+              </button>
+            </div>
+          </div>
+
+          {/* Question navigator */}
+          <div className="flex gap-2 mb-6 flex-wrap stagger-item">
+            {questions.map((sq, i) => {
+              const answered = selected[sq.id] !== undefined;
+              const isCurrent = i === current;
+              const bk = bookmarked[sq.id];
+              return (
+                <button key={sq.id} onClick={() => { setCurrent(i); setShowExplanation(false); }}
+                  className={`w-10 h-10 rounded-xl text-sm font-mono font-semibold transition-all duration-200 relative stagger-item
+                ${isCurrent ? 'bg-gold text-ink scale-110 shadow-lg shadow-gold/30' :
+                      answered ? 'bg-emerald/20 text-emerald border border-emerald/40' :
+                        'bg-navy/50 border border-white/15 text-slate hover:border-white/30 hover:text-cream'}`}>
+                  {i + 1}
+                  {bk && <span className="absolute -top-1 -right-1 text-[8px]">🔖</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Main question */}
+          <div className="grid md:grid-cols-3 gap-6 stagger-item">
+            <div className="md:col-span-2 stagger-item">
+              <div className="bg-navy/60 border border-white/10 rounded-3xl p-6 md:p-8 mb-4">
+                <div className="flex items-center justify-between mb-5">
+                  <span className="tag-chip text-xs font-mono px-3 py-1 rounded-full">{q.subject}</span>
+                  <button onClick={() => setBookmarked(b => ({ ...b, [q.id]: !b[q.id] }))}
+                    className={`text-xl transition-all ${bookmarked[q.id] ? 'opacity-100' : 'opacity-30 hover:opacity-70'}`}>
+                    🔖
+                  </button>
+                </div>
+                <p className="text-cream font-body text-lg leading-relaxed mb-8">
+                  <span className="text-gold font-mono font-bold mr-2">Q{current + 1}.</span>{q.q}
+                </p>
+                <div className="space-y-3">
+                  {q.options.map((opt, i) => {
+                    const isSelected = selected[q.id] === i;
+                    const showResult = isAnswered;
+                    const isRight = i === q.correct;
+                    let style = 'border-white/15 text-slate hover:border-white/30 hover:text-cream hover:bg-white/5';
+                    if (showResult && isRight) style = 'border-emerald/60 bg-emerald/10 text-emerald';
+                    else if (showResult && isSelected && !isRight) style = 'border-rose/60 bg-rose/10 text-rose';
+                    else if (!showResult && isSelected) style = 'border-gold/60 bg-gold/10 text-gold';
+                    return (
+                      <button key={i} onClick={() => { if (!isAnswered) setSelected(s => ({ ...s, [q.id]: i })); }}
+                        className={`w-full flex items-center gap-4 rounded-2xl px-5 py-4 border text-left transition-all duration-200 font-body text-sm ${style} ${!isAnswered ? 'cursor-pointer' : 'cursor-default'}`}>
+                        <div className={`w-7 h-7 rounded-full border-2 flex-shrink-0 flex items-center justify-center text-xs font-bold transition-all
+                      ${showResult && isRight ? 'border-emerald bg-emerald text-white' :
+                            showResult && isSelected && !isRight ? 'border-rose bg-rose text-white' :
+                              !showResult && isSelected ? 'border-gold bg-gold text-ink' : 'border-current opacity-50'}`}>
+                          {showResult && isRight ? '✓' : showResult && isSelected && !isRight ? '✗' : String.fromCharCode(65 + i)}
+                        </div>
+                        <span className="leading-relaxed">{opt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {isAnswered && (
+                  <button onClick={() => setShowExplanation(!showExplanation)}
+                    className="mt-5 text-azure text-sm font-body underline underline-offset-4 hover:text-azure/80 transition-colors">
+                    {showExplanation ? 'Hide' : 'Show'} Explanation →
+                  </button>
+                )}
+                {showExplanation && (
+                  <div className="mt-4 bg-azure/10 border border-azure/30 rounded-2xl px-5 py-4">
+                    <p className="text-azure/90 font-body text-sm leading-relaxed"><strong className="text-azure">Explanation:</strong> {q.explanation}</p>
+                  </div>
+                )}
+              </div>
+              <div className="flex gap-3 stagger-item">
+                <button onClick={handlePrev} disabled={current === 0}
+                  className="flex-1 py-3 rounded-2xl border border-white/15 text-slate font-body text-sm hover:border-white/30 hover:text-cream transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+                  ← Previous
+                </button>
+                {current < questions.length - 1 ? (
+                  <button onClick={handleNext}
+                    className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-gold to-gold-light text-ink font-body text-sm font-semibold hover:opacity-90 transition-all hover:scale-105">
+                    Next →
+                  </button>
+                ) : (
+                  <button onClick={handleSubmit}
+                    className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-gold to-gold-light text-ink font-body text-sm font-semibold hover:opacity-90 transition-all">
+                    Submit Test ✓
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Sidebar */}
+            <div className="space-y-4 stagger-item">
+              <div className="bg-navy/60 border border-white/10 rounded-3xl p-5 stagger-item">
+                <h4 className="font-display text-cream text-sm mb-4">Test Progress</h4>
+                <div className="space-y-3">
+                  {[
+                    { label: 'Answered', count: Object.keys(selected).length, color: '#10B981' },
+                    { label: 'Not Answered', count: questions.length - Object.keys(selected).length, color: '#8A96A8' },
+                    { label: 'Bookmarked', count: Object.values(bookmarked).filter(Boolean).length, color: '#3B82F6' },
+                  ].map((s, i) => (
+                    <div key={i} className="flex items-center justify-between stagger-item">
+                      <div className="flex items-center gap-2">
+                        <div className="w-2.5 h-2.5 rounded-full" style={{ background: s.color }} />
+                        <span className="text-slate text-xs font-body">{s.label}</span>
+                      </div>
+                      <span className="font-mono text-sm font-bold" style={{ color: s.color }}>{s.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-navy/60 border border-white/10 rounded-3xl p-5 stagger-item">
+                <h4 className="font-display text-cream text-sm mb-3">Instructions</h4>
+                <ul className="space-y-2 text-slate text-xs font-body leading-relaxed">
+                  <li className="flex gap-2 stagger-item"><span className="text-gold">•</span>Each correct answer carries +2 marks</li>
+                  <li className="flex gap-2 stagger-item"><span className="text-rose">•</span>Wrong answer: −0.67 marks (1/3 negative)</li>
+                  <li className="flex gap-2 stagger-item"><span className="text-azure">•</span>Click on any question number to jump</li>
+                  <li className="flex gap-2 stagger-item"><span className="text-slate">•</span>Bookmark important questions with 🔖</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function ProfilePage({ user, setPage }) {
+      if (!user) return null;
+      return (
+        <section className="min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-gold font-mono text-sm tracking-widest uppercase mb-3">Your Account</p>
+            <h2 className="font-display text-4xl md:text-5xl text-cream mb-4">User <span className="shimmer-text">Profile</span></h2>
+          </div>
+
+          <div className="bg-navy/80 border border-white/10 rounded-3xl p-8 mb-8 max-w-3xl mx-auto flex items-center gap-6">
+            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-gold to-gold-light flex items-center justify-center text-ink font-display text-4xl">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <h3 className="font-display text-2xl text-cream mb-1">{user.name}</h3>
+              <p className="text-slate font-mono text-sm mb-2">{user.email}</p>
+              <div className="inline-flex items-center gap-2 bg-emerald/10 border border-emerald/20 px-3 py-1 rounded-full">
+                <span className="w-2 h-2 rounded-full bg-emerald animate-pulse"></span>
+                <span className="text-emerald text-xs font-medium">Active Member</span>
+              </div>
+            </div>
+          </div>
+
+          <UserProgressCard user={user} setPage={setPage} />
+        </section>
+      );
+    }
+
+    function HomePage({ setPage, user }) {
+      return (
+        <>
+          <div className="stagger-item"><HeroSection setPage={setPage} /></div>
+          <div className="stagger-item"><StatsBar /></div>
+          {user ? (
+            <div className="stagger-item"><UserProgressCard user={user} setPage={setPage} /></div>
+          ) : (
+            <section className="py-16 px-6 max-w-7xl mx-auto stagger-item">
+              <div className="bg-navy/60 border border-white/10 rounded-3xl p-8 text-center">
+                <p className="text-gold font-mono text-xs uppercase tracking-widest mb-3">Your learning history</p>
+                <h2 className="font-display text-3xl text-cream mb-4">Track progress with a free account</h2>
+                <p className="text-slate font-body mb-6 max-w-2xl mx-auto">Sign up to save every mock test score, view your best performance, and continue from where you left off.</p>
+                <button onClick={() => setPage('auth')} className="inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-light text-ink font-body font-semibold px-8 py-4 rounded-2xl hover:opacity-90 transition-all btn-hover-lift">
+                  Create Account
+                </button>
+              </div>
+            </section>
+          )}
+          <div className="stagger-item"><HowItWorks /></div>
+          {/* Categories preview */}
+          <section className="py-24 px-6 max-w-7xl mx-auto stagger-item">
+            <div className="flex items-end justify-between mb-12">
+              <div>
+                <p className="text-gold font-mono text-sm tracking-widest uppercase mb-3">Popular</p>
+                <h2 className="font-display text-4xl md:text-5xl text-cream">Top Exam <span className="shimmer-text">Categories</span></h2>
+              </div>
+              <button onClick={() => setPage('tests')} className="hidden md:inline-flex items-center gap-2 text-gold font-body text-sm hover:gap-3 transition-all">
+                View All <span>→</span>
+              </button>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {CATEGORIES.slice(0, 3).map((cat, i) => <CategoryCard key={cat.id} cat={cat} setPage={setPage} delay={i * 80} />)}
+            </div>
+            <div className="text-center mt-8 md:hidden">
+              <button onClick={() => setPage('tests')} className="text-gold font-body text-sm underline underline-offset-4">View All Categories →</button>
+            </div>
+          </section>
+          {/* Testimonials */}
+          <section className="py-24 px-6 bg-navy/30 border-y border-white/5 stagger-item">
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center mb-12">
+                <p className="text-gold font-mono text-sm tracking-widest uppercase mb-3">Testimonials</p>
+                <h2 className="font-display text-4xl text-cream">Heard From <span className="shimmer-text">Toppers</span></h2>
+              </div>
+              <div className="grid md:grid-cols-3 gap-6">
+                {[
+                  { name: 'Arjun Mehta', exam: 'UPSC CSE AIR 12', text: 'ExamEdge\'s mocks exactly mirror the actual UPSC prelims. The analytics helped me identify weak spots in Polity and History that I never would have found otherwise.', avatar: '👨‍💼' },
+                  { name: 'Priya Nair', exam: 'NEET UG — 720/720', text: 'Attempted 40+ NEET mocks on this platform. The biology section quality is unmatched. Timing tools and negative marking simulation were game-changers for me.', avatar: '👩‍⚕️' },
+                  { name: 'Karan Verma', exam: 'CAT 99.8 Percentile', text: 'The sectional mocks for DILR on ExamEdge are the best I\'ve seen. Doing 2 mocks daily in the final month is what pushed me to 99.8 percentile.', avatar: '👨‍💻' },
+                ].map((t, i) => (
+                  <div key={i} className="bg-ink-light border border-white/10 rounded-3xl p-7 hover:border-gold/20 transition-all card-glow card-hover">
+                    <div className="flex gap-1 mb-4">
+                      {Array.from({ length: 5 }).map((_, j) => <span key={j} className="text-gold text-sm">★</span>)}
+                    </div>
+                    <p className="text-slate font-body text-sm leading-relaxed mb-6 italic">"{t.text}"</p>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-navy flex items-center justify-center text-xl">{t.avatar}</div>
+                      <div>
+                        <div className="text-cream font-body font-semibold text-sm">{t.name}</div>
+                        <div className="text-gold text-xs font-mono">{t.exam}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+          {/* CTA */}
+          <section className="py-28 px-6 text-center max-w-4xl mx-auto stagger-item">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-gold/5 via-gold/10 to-gold/5 rounded-3xl blur-3xl" />
+              <div className="relative bg-navy/50 border border-gold/20 rounded-3xl p-12 md:p-16">
+                <h2 className="font-display text-4xl md:text-5xl text-cream mb-5">
+                  Start Your <span className="shimmer-text">Journey</span> Today
+                </h2>
+                <p className="text-slate font-body text-lg mb-10 max-w-xl mx-auto">
+                  Join 5 lakh+ students who are already practising smarter. Your exam success story starts here.
+                </p>
+                <div className="flex flex-wrap gap-4 justify-center">
+                  <button onClick={() => setPage('tests')}
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-light text-ink font-body font-bold px-10 py-4 rounded-2xl hover:opacity-90 transition-all hover:scale-105 shadow-2xl shadow-gold/20 animate-pulse-gold text-base btn-hover-glow">
+                    Get Started Free
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                  </button>
+                  <button onClick={() => setPage('test-upsc')}
+                    className="inline-flex items-center gap-2 border border-white/20 text-cream font-body font-medium px-10 py-4 rounded-2xl hover:border-gold/40 hover:bg-gold/5 transition-all text-base btn-hover-lift">
+                    Take Demo Test
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+          {/* Footer */}
+          <footer className="border-t border-white/10 py-12 px-6 bg-ink stagger-item">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-gold to-gold-light flex items-center justify-center text-ink font-display font-black text-lg">E</div>
+                <span className="font-display text-xl font-bold text-cream">Exam<span className="text-gold">Edge</span></span>
+              </div>
+              <p className="text-slate text-sm font-body text-center">© 2024 ExamEdge. Built as an internship project. All mock content for educational purposes.</p>
+              <div className="flex gap-5 text-slate text-sm font-body">
+                <a href="#" className="hover:text-gold transition-colors">Privacy</a>
+                <a href="#" className="hover:text-gold transition-colors">Terms</a>
+                <a href="#" className="hover:text-gold transition-colors">Contact</a>
+              </div>
+            </div>
+          </footer>
+        </>
+      );
+    }
+
+    // ─── APP ─────────────────────────────────────────────────────────────────────
+    function App() {
+      const [page, setPage] = useState('home');
+      const [user, setUser] = useState(null);
+      const [theme, setTheme] = useState(() => getStoredTheme());
+      const [isTransitioning, setIsTransitioning] = useState(false);
+
+      useEffect(() => {
+        getActiveUser().then(user => {
+          setUser(user);
+        });
+      }, []);
+
+      useEffect(() => {
+        document.body.classList.remove('light', 'dark');
+        document.body.classList.add(theme);
+        saveTheme(theme);
+      }, [theme]);
+
+      const navSetPage = (newPage) => {
+        if (newPage !== page) {
+          setIsTransitioning(true);
+          setTimeout(() => {
+            setPage(newPage);
+            setIsTransitioning(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }, 200);
+        } else {
+          setPage(newPage);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+
+      const handleLogin = (newUser) => setUser(newUser);
+      const handleLogout = () => {
+        logoutUser();
+        setUser(null);
+        setPage('home');
+      };
+
+      const handleSaveProgress = async ({ scorePercent, bookmarkedCount }) => {
+        const catName = testCategory ? CATEGORIES.find(c => c.id === testCategory)?.name || 'Mock Test' : 'General Studies Demo';
+        const updated = await updateUserProgress({ scorePercent, bookmarkedCount, category: catName });
+        if (updated) setUser(updated);
+      };
+
+      const handleToggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
+
+      const isTestPage = page.startsWith('test-');
+      const testCategory = isTestPage ? page.split('-')[1] : null;
+
+      return (
+        <div className="min-h-screen page-container">
+          <Navbar currentPage={page} setPage={navSetPage} user={user} onLogout={handleLogout} theme={theme} onToggleTheme={handleToggleTheme} />
+          <PageLoader show={isTransitioning} />
+
+          <PageTransition isActive={page === 'home'} transitionType="slide">
+            <HomePage setPage={navSetPage} user={user} />
+          </PageTransition>
+
+          <PageTransition isActive={page === 'auth'} transitionType="fade">
+            <AuthPage onLogin={handleLogin} setPage={navSetPage} />
+          </PageTransition>
+
+          <PageTransition isActive={page === 'profile'} transitionType="slide">
+            <ProfilePage user={user} setPage={navSetPage} />
+          </PageTransition>
+
+          <PageTransition isActive={page === 'tests'} transitionType="slide">
+            <TestsPage setPage={navSetPage} />
+          </PageTransition>
+
+          <PageTransition isActive={page === 'leaderboard'} transitionType="slide">
+            <LeaderboardPage />
+          </PageTransition>
+
+          <PageTransition isActive={isTestPage} transitionType="fade">
+            <TestDemoPage setPage={navSetPage} onSaveScore={handleSaveProgress} category={testCategory} />
+          </PageTransition>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+
+</html>
